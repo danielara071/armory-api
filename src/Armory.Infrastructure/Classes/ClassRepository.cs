@@ -23,6 +23,8 @@ public sealed class ClassRepository(ArmoryDbContext dbContext) : IClassRepositor
     public async Task DeleteAsync(CharacterClass entity, CancellationToken ct)
     {
         dbContext.Classes.Remove(entity);
-        await dbContext.SaveChangesAsync(ct);
+        try { await dbContext.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_weapon_classes_classes_class_id" })
+        { throw new ClassHasWeaponsException(); }
     }
 }

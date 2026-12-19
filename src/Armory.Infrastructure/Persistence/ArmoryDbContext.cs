@@ -1,16 +1,40 @@
 using Armory.Domain.Rarities;
 using Armory.Domain.Classes;
+using Armory.Domain.Weapons;
 using Microsoft.EntityFrameworkCore;
 
 namespace Armory.Infrastructure.Persistence;
 
 public sealed class ArmoryDbContext(DbContextOptions<ArmoryDbContext> options) : DbContext(options)
 {
+    public DbSet<Weapon> Weapons => Set<Weapon>();
+    public DbSet<WeaponClass> WeaponClasses => Set<WeaponClass>();
     public DbSet<CharacterClass> Classes => Set<CharacterClass>();
     public DbSet<Rarity> Rarities => Set<Rarity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Weapon>(entity =>
+        {
+            entity.ToTable("weapons", "public");
+            entity.HasKey(w => w.Id);
+            entity.Property(w => w.Id).HasColumnName("id").UseIdentityByDefaultColumn();
+            entity.Property(w => w.Name).HasColumnName("name").HasMaxLength(50).IsRequired();
+            entity.HasIndex(w => w.Name).IsUnique();
+            entity.Property(w => w.Description).HasColumnName("description").HasMaxLength(200);
+            entity.Property(w => w.Price).HasColumnName("price").HasPrecision(10, 2);
+            entity.Property(w => w.RarityId).HasColumnName("rarity_id");
+            entity.HasOne(w => w.Rarity).WithMany().HasForeignKey(w => w.RarityId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<WeaponClass>(entity =>
+        {
+            entity.ToTable("weapon_classes", "public");
+            entity.HasKey(wc => new { wc.WeaponId, wc.ClassId });
+            entity.Property(wc => wc.WeaponId).HasColumnName("weapon_id");
+            entity.Property(wc => wc.ClassId).HasColumnName("class_id");
+            entity.HasOne(wc => wc.Weapon).WithMany(w => w.WeaponClasses).HasForeignKey(wc => wc.WeaponId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(wc => wc.Class).WithMany().HasForeignKey(wc => wc.ClassId).OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<CharacterClass>(entity =>
         {
             entity.ToTable("classes", "public");

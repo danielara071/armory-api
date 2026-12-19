@@ -113,6 +113,97 @@ namespace Armory.Infrastructure.Persistence.Migrations
                             Name = "Legendaria"
                         });
                 });
+
+            modelBuilder.Entity("Armory.Domain.Weapons.Weapon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("RarityId")
+                        .HasColumnType("integer")
+                        .HasColumnName("rarity_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("RarityId");
+
+                    b.ToTable("weapons", "public");
+                });
+
+            modelBuilder.Entity("Armory.Domain.Weapons.WeaponClass", b =>
+                {
+                    b.Property<int>("WeaponId")
+                        .HasColumnType("integer")
+                        .HasColumnName("weapon_id");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("integer")
+                        .HasColumnName("class_id");
+
+                    b.HasKey("WeaponId", "ClassId");
+
+                    b.HasIndex("ClassId");
+
+                    b.ToTable("weapon_classes", "public");
+                });
+
+            modelBuilder.Entity("Armory.Domain.Weapons.Weapon", b =>
+                {
+                    b.HasOne("Armory.Domain.Rarities.Rarity", "Rarity")
+                        .WithMany()
+                        .HasForeignKey("RarityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Rarity");
+                });
+
+            modelBuilder.Entity("Armory.Domain.Weapons.WeaponClass", b =>
+                {
+                    b.HasOne("Armory.Domain.Classes.CharacterClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Armory.Domain.Weapons.Weapon", "Weapon")
+                        .WithMany("WeaponClasses")
+                        .HasForeignKey("WeaponId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Weapon");
+                });
+
+            modelBuilder.Entity("Armory.Domain.Weapons.Weapon", b =>
+                {
+                    b.Navigation("WeaponClasses");
+                });
 #pragma warning restore 612, 618
         }
     }

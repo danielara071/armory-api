@@ -36,8 +36,12 @@ public sealed class ClassesController(ClassService service) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct) =>
-        await service.DeleteAsync(id, ct) ? NoContent() : Missing();
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var result = await service.DeleteAsync(id, ct);
+        if (result.NotFound) return Missing();
+        return result.Errors.Count > 0 ? UnprocessableEntity(new { errors = result.Errors }) : NoContent();
+    }
 
     private NotFoundObjectResult Missing() => NotFound(new { errors = new[] { new ClassError(null, "La clase no existe") } });
 }

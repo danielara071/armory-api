@@ -1,5 +1,7 @@
 using Armory.Application.Rarities;
 using Armory.Application.Classes;
+using Armory.Application.Weapons;
+using Armory.Infrastructure.Weapons;
 using Armory.Infrastructure.Classes;
 using Armory.Infrastructure.Persistence;
 using Armory.Infrastructure.Rarities;
@@ -15,6 +17,8 @@ builder.Services.AddDbContext<ArmoryDbContext>(options =>
 builder.Services.AddScoped<IRarityRepository, RarityRepository>();
 builder.Services.AddScoped<IClassRepository, ClassRepository>();
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddScoped<IWeaponRepository, WeaponRepository>();
+builder.Services.AddScoped<WeaponService>();
 
 var app = builder.Build();
 

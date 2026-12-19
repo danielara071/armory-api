@@ -12,6 +12,7 @@ using Reqnroll;
 namespace Armory.AcceptanceTests.Steps;
 
 [Binding]
+[Scope(Tag = "classes")]
 public sealed class ClassSteps
 {
     private readonly WebApplicationFactory<Program> factory = new WebApplicationFactory<Program>()

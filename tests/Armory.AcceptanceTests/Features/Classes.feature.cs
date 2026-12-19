@@ -17,12 +17,14 @@ namespace Armory.AcceptanceTests.Features
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
+    [global::Xunit.TraitAttribute("Category", "classes")]
     public partial class GestionarClasesFeature : object, global::Xunit.IClassFixture<GestionarClasesFeature.FixtureData>, global::Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
         
-        private static string[] featureTags = ((string[])(null));
+        private static string[] featureTags = new string[] {
+                "classes"};
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en-US"), "Features", "Gestionar clases", null, global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
@@ -133,18 +135,18 @@ namespace Armory.AcceptanceTests.Features
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Crear, consultar, editar y eliminar una clase")]
+        [global::Xunit.SkippableFactAttribute(DisplayName="EXITO_Crear, consultar, editar y eliminar una clase")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Gestionar clases")]
-        [global::Xunit.TraitAttribute("Description", "Crear, consultar, editar y eliminar una clase")]
-        public async global::System.Threading.Tasks.Task CrearConsultarEditarYEliminarUnaClase()
+        [global::Xunit.TraitAttribute("Description", "EXITO_Crear, consultar, editar y eliminar una clase")]
+        public async global::System.Threading.Tasks.Task EXITO_CrearConsultarEditarYEliminarUnaClase()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "0";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Crear, consultar, editar y eliminar una clase", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("EXITO_Crear, consultar, editar y eliminar una clase", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 3
+#line 4
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -154,49 +156,49 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 4
+#line 5
     await testRunner.GivenAsync("una clase nueva con nombre único", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 5
+#line 6
     await testRunner.WhenAsync("creo la clase", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 6
+#line 7
     await testRunner.ThenAsync("la respuesta es 201 y la clase está guardada", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 7
+#line 8
     await testRunner.WhenAsync("consulto la clase y el listado", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 8
+#line 9
     await testRunner.ThenAsync("ambos contienen la clase", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 9
+#line 10
     await testRunner.WhenAsync("edito la clase con datos válidos", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 10
+#line 11
     await testRunner.ThenAsync("la respuesta es 200 y los cambios están guardados", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
-#line 11
+#line 12
     await testRunner.WhenAsync("elimino la clase", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 12
+#line 13
     await testRunner.ThenAsync("la respuesta es 204 y la clase ya no existe", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Rechazar nombres duplicados al crear y editar")]
+        [global::Xunit.SkippableFactAttribute(DisplayName="ERROR_Rechazar nombres duplicados al crear y editar")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Gestionar clases")]
-        [global::Xunit.TraitAttribute("Description", "Rechazar nombres duplicados al crear y editar")]
-        public async global::System.Threading.Tasks.Task RechazarNombresDuplicadosAlCrearYEditar()
+        [global::Xunit.TraitAttribute("Description", "ERROR_Rechazar nombres duplicados al crear y editar")]
+        public async global::System.Threading.Tasks.Task ERROR_RechazarNombresDuplicadosAlCrearYEditar()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "1";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Rechazar nombres duplicados al crear y editar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("ERROR_Rechazar nombres duplicados al crear y editar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 14
+#line 15
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -206,36 +208,36 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 15
+#line 16
     await testRunner.GivenAsync("dos clases existentes con nombres únicos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 16
+#line 17
     await testRunner.WhenAsync("intento crear y editar usando un nombre existente", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 17
+#line 18
     await testRunner.ThenAsync("ambas respuestas son 422 con error de nombre y no se modifican los datos", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableTheoryAttribute(DisplayName="Validar los datos al crear y editar")]
+        [global::Xunit.SkippableTheoryAttribute(DisplayName="ERROR_Validar los datos al crear y editar")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Gestionar clases")]
-        [global::Xunit.TraitAttribute("Description", "Validar los datos al crear y editar")]
+        [global::Xunit.TraitAttribute("Description", "ERROR_Validar los datos al crear y editar")]
         [global::Xunit.InlineDataAttribute("nombre vacío", "name", "2", new string[0])]
         [global::Xunit.InlineDataAttribute("nombre largo", "name", "3", new string[0])]
         [global::Xunit.InlineDataAttribute("descripción larga", "description", "4", new string[0])]
-        public async global::System.Threading.Tasks.Task ValidarLosDatosAlCrearYEditar(string invalid, string field, string @__pickleIndex, string[] exampleTags)
+        public async global::System.Threading.Tasks.Task ERROR_ValidarLosDatosAlCrearYEditar(string invalid, string field, string @__pickleIndex, string[] exampleTags)
         {
             string[] tagsOfScenario = exampleTags;
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             argumentsOfScenario.Add("invalid", invalid);
             argumentsOfScenario.Add("field", field);
             string pickleIndex = @__pickleIndex;
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Validar los datos al crear y editar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("ERROR_Validar los datos al crear y editar", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 19
+#line 20
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -245,31 +247,31 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 20
+#line 21
     await testRunner.GivenAsync("una clase existente con nombre único", ((string)(null)), ((global::Reqnroll.Table)(null)), "Given ");
 #line hidden
-#line 21
+#line 22
     await testRunner.WhenAsync(string.Format("intento crear y editar con datos inválidos \"{0}\"", invalid), ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 22
+#line 23
     await testRunner.ThenAsync(string.Format("ambas respuestas son 422 con error en \"{0}\" y no se modifican los datos", field), ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Consultar, editar y eliminar una clase inexistente")]
+        [global::Xunit.SkippableFactAttribute(DisplayName="ERROR_Consultar, editar y eliminar una clase inexistente")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Gestionar clases")]
-        [global::Xunit.TraitAttribute("Description", "Consultar, editar y eliminar una clase inexistente")]
-        public async global::System.Threading.Tasks.Task ConsultarEditarYEliminarUnaClaseInexistente()
+        [global::Xunit.TraitAttribute("Description", "ERROR_Consultar, editar y eliminar una clase inexistente")]
+        public async global::System.Threading.Tasks.Task ERROR_ConsultarEditarYEliminarUnaClaseInexistente()
         {
             string[] tagsOfScenario = ((string[])(null));
             global::System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new global::System.Collections.Specialized.OrderedDictionary();
             string pickleIndex = "5";
-            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("Consultar, editar y eliminar una clase inexistente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
+            global::Reqnroll.ScenarioInfo scenarioInfo = new global::Reqnroll.ScenarioInfo("ERROR_Consultar, editar y eliminar una clase inexistente", null, tagsOfScenario, argumentsOfScenario, featureTags, pickleIndex);
             string[] tagsOfRule = ((string[])(null));
             global::Reqnroll.RuleInfo ruleInfo = null;
-#line 29
+#line 30
 this.ScenarioInitialize(scenarioInfo, ruleInfo);
 #line hidden
             if ((global::Reqnroll.TagHelper.ContainsIgnoreTag(scenarioInfo.CombinedTags) || global::Reqnroll.TagHelper.ContainsIgnoreTag(featureTags)))
@@ -279,10 +281,10 @@ this.ScenarioInitialize(scenarioInfo, ruleInfo);
             else
             {
                 await this.ScenarioStartAsync();
-#line 30
+#line 31
     await testRunner.WhenAsync("consulto, edito y elimino una clase inexistente", ((string)(null)), ((global::Reqnroll.Table)(null)), "When ");
 #line hidden
-#line 31
+#line 32
     await testRunner.ThenAsync("las tres respuestas son 404 con formato de error", ((string)(null)), ((global::Reqnroll.Table)(null)), "Then ");
 #line hidden
             }

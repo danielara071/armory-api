@@ -29,13 +29,16 @@ public sealed class ClassService(IClassRepository repository)
         return new(entity, []);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken ct)
+    public async Task<ClassResult> DeleteAsync(int id, CancellationToken ct)
     {
         var entity = await repository.GetAsync(id, ct);
-        if (entity is null) return false;
-        await repository.DeleteAsync(entity, ct);
-        return true;
+        if (entity is null) return new(null, [], true);
+        try { await repository.DeleteAsync(entity, ct); }
+        catch (ClassHasWeaponsException) { return new(null, [new(null, "No se puede eliminar una clase con armas asignadas")]); }
+        return new(entity, []);
     }
 }
 
 public sealed class DuplicateClassNameException : Exception;
+
+public sealed class ClassHasWeaponsException : Exception;
