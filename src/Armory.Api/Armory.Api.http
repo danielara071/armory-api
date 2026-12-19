@@ -1,6 +1,0 @@
-@Armory.Api_HostAddress = http://localhost:5230
-
-GET {{Armory.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
