@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Armory.Api/Armory.Api.csproj" />
+    <Project Path="src/Armory.Application/Armory.Application.csproj" />
+    <Project Path="src/Armory.Domain/Armory.Domain.csproj" />
+    <Project Path="src/Armory.Infrastructure/Armory.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Armory.AcceptanceTests/Armory.AcceptanceTests.csproj" />
+  </Folder>
+</Solution>
