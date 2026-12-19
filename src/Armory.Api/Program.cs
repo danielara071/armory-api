@@ -1,4 +1,6 @@
 using Armory.Application.Rarities;
+using Armory.Application.Classes;
+using Armory.Infrastructure.Classes;
 using Armory.Infrastructure.Persistence;
 using Armory.Infrastructure.Rarities;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ArmoryDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IRarityRepository, RarityRepository>();
+builder.Services.AddScoped<IClassRepository, ClassRepository>();
+builder.Services.AddScoped<ClassService>();
 
 var app = builder.Build();
 

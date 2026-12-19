@@ -17,7 +17,7 @@ dotnet tool restore
 dotnet dotnet-ef database update --project src/Armory.Infrastructure --startup-project src/Armory.Api
 ```
 
-La migración inicial crea la tabla `rarities` y carga las cuatro rarezas. La configuración de desarrollo usa la conexión de `src/Armory.Api/appsettings.Development.json`; puedes sustituirla mediante la variable de entorno `ConnectionStrings__DefaultConnection`. La migración inicial requiere una base sin una tabla `public.rarities` preexistente.
+Las migraciones crean las tablas `rarities` y `classes` y cargan las cuatro rarezas. La configuración de desarrollo usa la conexión de `src/Armory.Api/appsettings.Development.json`; puedes sustituirla mediante la variable de entorno `ConnectionStrings__DefaultConnection`. La migración inicial requiere una base sin una tabla `public.rarities` preexistente.
 
 ## Ejecutar la API y las pruebas
 
@@ -27,3 +27,5 @@ dotnet test
 ```
 
 Las pruebas actuales necesitan una base accesible con el catálogo inicial aplicado. Si se cambia la conexión de la API, configura también `ConnectionStrings__DefaultConnection` al ejecutar las pruebas.
+
+El CRUD de clases está disponible en `/api/v1/classes`. Las pruebas de aceptación de clases usan Reqnroll y PostgreSQL y eliminan los registros que crean.

@@ -1,14 +1,25 @@
 using Armory.Domain.Rarities;
+using Armory.Domain.Classes;
 using Microsoft.EntityFrameworkCore;
 
 namespace Armory.Infrastructure.Persistence;
 
 public sealed class ArmoryDbContext(DbContextOptions<ArmoryDbContext> options) : DbContext(options)
 {
+    public DbSet<CharacterClass> Classes => Set<CharacterClass>();
     public DbSet<Rarity> Rarities => Set<Rarity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<CharacterClass>(entity =>
+        {
+            entity.ToTable("classes", "public");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Id).HasColumnName("id").UseIdentityByDefaultColumn();
+            entity.Property(c => c.Name).HasColumnName("name").HasMaxLength(50).IsRequired();
+            entity.HasIndex(c => c.Name).IsUnique();
+            entity.Property(c => c.Description).HasColumnName("description").HasMaxLength(200);
+        });
         modelBuilder.Entity<Rarity>(entity =>
         {
             entity.ToTable("rarities", "public");
