@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es requerido</value>
+  </data>
+  <data name="NameTooLong" xml:space="preserve">
+    <value>El nombre no puede superar 50 caracteres</value>
+  </data>
+  <data name="NameAlreadyInUse" xml:space="preserve">
+    <value>El nombre ya está en uso</value>
+  </data>
+  <data name="DescriptionTooLong" xml:space="preserve">
+    <value>La descripción no puede superar 200 caracteres</value>
+  </data>
+  <data name="ClassHasWeapons" xml:space="preserve">
+    <value>No se puede eliminar una clase con armas asignadas</value>
+  </data>
+  <data name="RarityNotFound" xml:space="preserve">
+    <value>La rareza no existe</value>
+  </data>
+  <data name="PriceRequired" xml:space="preserve">
+    <value>El precio es requerido</value>
+  </data>
+  <data name="PriceTooManyDecimals" xml:space="preserve">
+    <value>El precio admite máximo 2 decimales</value>
+  </data>
+  <data name="PriceOutsideRange" xml:space="preserve">
+    <value>El precio debe estar entre {0:F2} y {1:F2} para la rareza {2}</value>
+  </data>
+  <data name="ClassesRequired" xml:space="preserve">
+    <value>Debe seleccionar al menos una clase</value>
+  </data>
+  <data name="DuplicateClasses" xml:space="preserve">
+    <value>Las clases no pueden repetirse</value>
+  </data>
+  <data name="ClassesNotFound" xml:space="preserve">
+    <value>Una o más clases no existen</value>
+  </data>
+  <data name="RarityClassLimitSingular" xml:space="preserve">
+    <value>La rareza {0} permite máximo {1} clase</value>
+  </data>
+  <data name="RarityClassLimitPlural" xml:space="preserve">
+    <value>La rareza {0} permite máximo {1} clases</value>
+  </data>
+  <data name="WeaponReferenceNotFound" xml:space="preserve">
+    <value>Una clase o rareza ya no existe</value>
+  </data>
+  <data name="InvalidPage" xml:space="preserve">
+    <value>La página debe ser mayor que cero</value>
+  </data>
+  <data name="InvalidPageSize" xml:space="preserve">
+    <value>El tamaño de página debe ser mayor que cero</value>
+  </data>
+  <data name="WeaponNotFound" xml:space="preserve">
+    <value>El arma no existe</value>
+  </data>
+  <data name="ClassNotFound" xml:space="preserve">
+    <value>La clase no existe</value>
+  </data>
+  <data name="InvalidValue" xml:space="preserve">
+    <value>El valor proporcionado no es válido.</value>
+  </data>
+  <data name="InternalError" xml:space="preserve">
+    <value>Ocurrió un error interno.</value>
+  </data>
+  <data name="RequestFailed" xml:space="preserve">
+    <value>No se pudo procesar la solicitud.</value>
+  </data>
+  <data name="MissingDefaultConnection" xml:space="preserve">
+    <value>ConnectionStrings:DefaultConnection is not configured.</value>
+  </data>
+</root>

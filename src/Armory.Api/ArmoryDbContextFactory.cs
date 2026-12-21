@@ -1,3 +1,4 @@
+using Armory.Application.Resources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
@@ -17,7 +18,7 @@ public sealed class ArmoryDbContextFactory : IDesignTimeDbContextFactory<ArmoryD
             .Build();
 
         var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+            ?? throw new InvalidOperationException(ErrorMessages.MissingDefaultConnection);
         var options = new DbContextOptionsBuilder<ArmoryDbContext>()
             .UseNpgsql(connectionString)
             .Options;
