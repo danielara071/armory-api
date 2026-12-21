@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Reqnroll;
+using static Armory.AcceptanceTests.Steps.ValidationAssertions;
 
 namespace Armory.AcceptanceTests.Steps;
 
@@ -58,24 +59,156 @@ public sealed class WeaponSteps
     private WeaponInput Input(string? name = null) => new(name ?? prefix, "Inicial", 1, 15m, classIds.ToArray());
 
     [Given("un arma común asignada a ambas clases")]
-    public async Task ExistingWeapon()
+    public async Task ExistingWeapon() =>
+        weaponId = await AddWeapon("", 1, 15m, classIds.ToArray());
+
+    private async Task<int> AddWeapon(string suffix, int rarity, decimal price, params int[] ids)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ArmoryDbContext>();
         var weapon = new Weapon
         {
-            Name = prefix,
+            Name = prefix + suffix,
             Description = "Inicial",
-            Price = 15m,
-            RarityId = 1,
-            WeaponClasses = classIds.Select(id => new WeaponClass { ClassId = id }).ToList()
+            Price = price,
+            RarityId = rarity,
+            WeaponClasses = ids.Select(id => new WeaponClass { ClassId = id }).ToList()
         };
         db.Weapons.Add(weapon);
         await db.SaveChangesAsync();
-        weaponId = weapon.Id;
+        return weapon.Id;
     }
 
-    [When("creo un arma común para ambas clases")]
+    [Given("un arma asignada a una sola clase")]
+    public async Task SingleClassWeapon()
+    {
+        await AddClasses("Arquero");
+        weaponId = await AddWeapon("", 2, 250m, classIds[0]);
+    }
+
+    [Given("un bastón épico para Mago y Chamán")]
+    public async Task EpicStaff()
+    {
+        await AddClasses("Mago", "Chamán");
+        weaponId = await AddWeapon("Bastón", 3, 1200m, classIds.ToArray());
+    }
+
+    [Given("Excalibur legendaria para Guerrero")]
+    public async Task LegendarySword()
+    {
+        await AddClasses("Guerrero");
+        weaponId = await AddWeapon("Excalibur", 4, 9999.99m, classIds[0]);
+    }
+
+    [When("consulto el arma por su identificador")]
+    public async Task GetWeapon() =>
+        response = await client.GetAsync($"/api/v1/weapons/{weaponId}");
+
+    [Then("recibo su precio, rareza y clase con identificadores y nombres")]
+    public async Task VerifyWeapon()
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var item = (await response.Content.ReadFromJsonAsync<WeaponView>())!;
+        Assert.Equal(weaponId, item.Id);
+        Assert.Equal(prefix + "Excalibur", item.Name);
+        Assert.Equal(9999.99m, item.Price);
+        Assert.Equal(new NamedItem(4, "Legendaria"), item.Rarity);
+        Assert.Equal(new NamedItem(classIds[0], prefix + "Guerrero"), Assert.Single(item.Classes));
+    }
+
+    [When("consulto un arma inexistente")]
+    public async Task GetMissing() =>
+        response = await client.GetAsync($"/api/v1/weapons/{int.MaxValue}");
+
+    [Then("recibo status 404 para el arma")]
+    public void VerifyMissing() => Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+    [When("consulto el listado con la paginación predeterminada")]
+    public async Task ListWeapons() =>
+        response = await client.GetAsync($"/api/v1/weapons?name={prefix}");
+
+    private async Task<WeaponPage> ReadPage()
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<WeaponPage>())!;
+    }
+
+    [Then("veo el bastón con su rareza y ambas clases con identificadores y nombres")]
+    public async Task VerifyStaff()
+    {
+        var page = await ReadPage();
+        Assert.Equal(1, page.Page);
+        Assert.Equal(10, page.PageSize);
+        var item = Assert.Single(page.Items);
+        Assert.Equal(weaponId, item.Id);
+        Assert.Equal(prefix + "Bastón", item.Name);
+        Assert.Equal(new NamedItem(3, "Épica"), item.Rarity);
+        Assert.Equal(2, item.Classes.Count);
+        Assert.Contains(new NamedItem(classIds[0], prefix + "Mago"), item.Classes);
+        Assert.Contains(new NamedItem(classIds[1], prefix + "Chamán"), item.Classes);
+    }
+
+    [Given("una daga para Guerrero, Arquero y Mago, un bastón para Mago y Chamán y Excalibur para Guerrero")]
+    public async Task WeaponsForClasses()
+    {
+        await AddClasses("Guerrero", "Arquero", "Mago", "Chamán");
+        await AddWeapon("Daga", 1, 15m, classIds[0], classIds[1], classIds[2]);
+        await AddWeapon("Bastón", 3, 1200m, classIds[2], classIds[3]);
+        await AddWeapon("Excalibur", 4, 9999.99m, classIds[0]);
+    }
+
+    [When("filtro únicamente por la clase Mago")]
+    public async Task FilterByClass() =>
+        response = await client.GetAsync($"/api/v1/weapons?classId={classIds[2]}");
+
+    [Then("recibo solo la daga y el bastón")]
+    public async Task VerifyClassFilter()
+    {
+        var page = await ReadPage();
+        Assert.Equal(2, page.TotalCount);
+        Assert.Equal(2, page.Items.Count);
+        Assert.Contains(page.Items, w => w.Name == prefix + "Daga");
+        Assert.Contains(page.Items, w => w.Name == prefix + "Bastón");
+    }
+
+    [Given("dos espadas de distinta rareza y un arco épico")]
+    public async Task SwordsAndBow()
+    {
+        await AddClasses("Guerrero");
+        await AddWeapon("Espada corta", 1, 15m, classIds[0]);
+        await AddWeapon("Espada rúnica", 3, 1200m, classIds[0]);
+        await AddWeapon("Arco", 3, 1200m, classIds[0]);
+    }
+
+    [When("filtro por nombre parcial de espada y rareza épica")]
+    public async Task FilterSwords() =>
+        response = await client.GetAsync($"/api/v1/weapons?name={prefix}Espada&rarityId=3");
+
+    [Then("recibo solo la espada épica")]
+    public async Task VerifySwordFilter()
+    {
+        var page = await ReadPage();
+        Assert.Equal(1, page.TotalCount);
+        Assert.Equal(prefix + "Espada rúnica", Assert.Single(page.Items).Name);
+    }
+
+    [When("cambio el bastón a legendario sin quitar clases")]
+    public async Task MakeLegendary() =>
+        response = await client.PutAsJsonAsync($"/api/v1/weapons/{weaponId}",
+            Input(prefix + "Bastón") with { RarityId = 4, Price = 5000m });
+
+    [Then("recibo 422 en clases y el bastón sigue siendo épico con ambas clases")]
+    public async Task VerifyRejectedChange()
+    {
+        await AssertValidationError(response, "classes", "La rareza Legendaria permite máximo 1 clase");
+        var item = (await ReadWeapon())!;
+        Assert.Equal(prefix + "Bastón", item.Name);
+        Assert.Equal(3, item.RarityId);
+        Assert.Equal(1200m, item.Price);
+        Assert.Equal(classIds.Order(), item.WeaponClasses.Select(c => c.ClassId).Order());
+    }
+
+    [When("creo un arma común para todas las clases disponibles")]
     public async Task Create() =>
         response = await client.PostAsJsonAsync("/api/v1/weapons", Input());
 
@@ -103,13 +236,13 @@ public sealed class WeaponSteps
         var weapon = (await response.Content.ReadFromJsonAsync<WeaponView>())!;
         weaponId = weapon.Id;
         Assert.Equal(classIds.Order(), weapon.Classes.Select(c => c.Id).Order());
-        Assert.Equal(4, (await ReadWeapon())!.WeaponClasses.Count);
+        Assert.Equal(classIds.Order(), (await ReadWeapon())!.WeaponClasses.Select(c => c.ClassId).Order());
     }
 
     [When("cambio el arma a rara y le quito una clase")]
     public async Task Update()
     {
-        var input = Input() with
+        var input = Input((await ReadWeapon())!.Name) with
         {
             RarityId = 2,
             Price = 400m,
@@ -141,12 +274,12 @@ public sealed class WeaponSteps
         Assert.Null(await ReadWeapon());
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ArmoryDbContext>();
-        Assert.Equal(2, await db.Classes.CountAsync(c => classIds.Contains(c.Id)));
+        Assert.Equal(classIds.Count, await db.Classes.CountAsync(c => classIds.Contains(c.Id)));
     }
 
     [When("intento eliminar una clase asignada")]
     public async Task DeleteClass() =>
-        response = await client.DeleteAsync($"/api/v1/classes/{classIds[1]}");
+        response = await client.DeleteAsync($"/api/v1/classes/{classIds[^1]}");
 
     [Then("la eliminación de clase se rechaza y la clase permanece")]
     public async Task ClassRejected()
@@ -154,7 +287,10 @@ public sealed class WeaponSteps
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("errors")[0].GetProperty("field").ValueKind);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/v1/classes/{classIds[1]}")).StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ArmoryDbContext>();
+        var classId = classIds[^1];
+        Assert.True(await db.Classes.AnyAsync(c => c.Id == classId));
     }
 
     [When("quito la clase del arma y vuelvo a eliminarla")]
@@ -165,7 +301,7 @@ public sealed class WeaponSteps
             Classes = [classIds[0]]
         });
         Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
-        response = await client.DeleteAsync($"/api/v1/classes/{classIds[1]}");
+        response = await client.DeleteAsync($"/api/v1/classes/{classIds[^1]}");
     }
 
     [Then("la clase se elimina correctamente")]
@@ -177,9 +313,10 @@ public sealed class WeaponSteps
     {
         invalidScenario = scenario;
         var input = InvalidInput(scenario);
-        var targetId = scenario == "nombre duplicado" ? await AddOtherWeapon() : weaponId;
+        if (scenario == "nombre duplicado")
+            weaponId = await AddWeapon("otro", 1, 15m, classIds[0]);
 
-        second = await client.PutAsJsonAsync($"/api/v1/weapons/{targetId}", input);
+        second = await client.PutAsJsonAsync($"/api/v1/weapons/{weaponId}", input);
         response = await client.PostAsJsonAsync("/api/v1/weapons", input);
     }
 
@@ -204,55 +341,39 @@ public sealed class WeaponSteps
         };
     }
 
-    private async Task<int> AddOtherWeapon()
+    [When("intento crear un arma con el caso {string}")]
+    public async Task InvalidCreate(string scenario)
     {
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ArmoryDbContext>();
-        var other = new Weapon
-        {
-            Name = prefix + "otro",
-            Price = 15m,
-            RarityId = 1,
-            WeaponClasses = [new WeaponClass { ClassId = classIds[0] }]
-        };
-        db.Weapons.Add(other);
-        await db.SaveChangesAsync();
-        return other.Id;
+        invalidScenario = scenario;
+        response = await client.PostAsJsonAsync("/api/v1/weapons", InvalidInput(scenario));
     }
+
+    [Then("la creación devuelve 422 con el error esperado en {string}")]
+    public async Task RejectedCreate(string field) =>
+        await AssertValidationError(response, field, ExpectedMessage);
+
+    private string? ExpectedMessage => invalidScenario switch
+    {
+        "nombre duplicado" => "El nombre ya está en uso",
+        "precio fuera rango" => "El precio debe estar entre 1.00 y 100.00 para la rareza Común",
+        "legendaria múltiple" => "La rareza Legendaria permite máximo 1 clase",
+        _ => null
+    };
 
     [Then("ambas operaciones rechazan el campo {string} y el arma permanece intacta")]
     public async Task InvalidResult(string field)
     {
-        var message = invalidScenario switch
-        {
-            "nombre duplicado" => "El nombre ya está en uso",
-            "precio fuera rango" => "El precio debe estar entre 1.00 y 100.00 para la rareza Común",
-            "legendaria múltiple" => "La rareza Legendaria permite máximo 1 clase",
-            _ => null
-        };
-
-        foreach (var result in new[] { response, second })
-        {
-            await AssertValidationError(result, field, message);
-        }
+        await RejectedCreate(field);
+        await AssertValidationError(second, field, ExpectedMessage);
 
         var entity = (await ReadWeapon())!;
-        Assert.Equal(prefix, entity.Name);
+        var duplicate = invalidScenario == "nombre duplicado";
+        Assert.Equal(duplicate ? prefix + "otro" : prefix, entity.Name);
+        Assert.Equal("Inicial", entity.Description);
         Assert.Equal(1, entity.RarityId);
         Assert.Equal(15m, entity.Price);
-        Assert.Equal(2, entity.WeaponClasses.Count);
-    }
-
-    private static async Task AssertValidationError(HttpResponseMessage result, string field, string? message = null)
-    {
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, result.StatusCode);
-        using var json = JsonDocument.Parse(await result.Content.ReadAsStringAsync());
-        var errors = json.RootElement.GetProperty("errors").EnumerateArray().ToArray();
-        Assert.Contains(errors, error => error.GetProperty("field").GetString() == field);
-        if (message is not null)
-        {
-            Assert.Contains(errors, error => error.GetProperty("message").GetString() == message);
-        }
+        var expectedIds = duplicate ? classIds.Take(1) : classIds;
+        Assert.Equal(expectedIds.Order(), entity.WeaponClasses.Select(c => c.ClassId).Order());
     }
 
     [Given("existen quince armas de prueba con diferentes rarezas y clases")]

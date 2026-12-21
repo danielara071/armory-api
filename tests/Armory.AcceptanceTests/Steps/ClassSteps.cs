@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Reqnroll;
+using static Armory.AcceptanceTests.Steps.ValidationAssertions;
 
 namespace Armory.AcceptanceTests.Steps;
 
@@ -19,7 +20,8 @@ public sealed class ClassSteps
         .WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
     private readonly List<int> ids = [];
     private HttpClient client = null!;
-    private string name = "Test-" + Guid.NewGuid();
+    private readonly string name = "Chaman-" + Guid.NewGuid();
+    private string originalName = "";
     private int id;
     private HttpResponseMessage response = null!;
     private HttpResponseMessage second = null!;
@@ -37,6 +39,7 @@ public sealed class ClassSteps
         db.Classes.Add(entity);
         await db.SaveChangesAsync();
         ids.Add(entity.Id);
+        originalName = value;
         return entity.Id;
     }
 
@@ -71,31 +74,68 @@ public sealed class ClassSteps
         Assert.Equal(name, (await Find())!.Name);
     }
 
-    [When("consulto la clase y el listado")]
-    public async Task GetBoth()
-    {
-        response = await client.GetAsync($"/api/v1/classes/{id}");
-        second = await client.GetAsync("/api/v1/classes");
-    }
+    [When("consulto el listado de clases")]
+    public async Task ListClasses() =>
+        response = await client.GetAsync("/api/v1/classes");
 
-    [Then("ambos contienen la clase")]
-    public async Task BothContainClass()
+    [Then("recibo status 200 y ambas clases con sus nombres")]
+    public async Task VerifyList()
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Original", (await response.Content.ReadFromJsonAsync<CharacterClass>())!.Description);
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Contains((await second.Content.ReadFromJsonAsync<CharacterClass[]>())!, c => c.Id == id && c.Name == name);
+        var items = (await response.Content.ReadFromJsonAsync<CharacterClass[]>())!;
+        Assert.Contains(items, c => c.Id == ids[0] && c.Name == name);
+        Assert.Contains(items, c => c.Id == id && c.Name == originalName);
     }
 
-    [When("edito la clase con datos válidos")]
+    [When("consulto la clase por su identificador")]
+    public async Task GetClass() =>
+        response = await client.GetAsync($"/api/v1/classes/{id}");
+
+    [Then("recibo status 200 con su nombre y descripción")]
+    public async Task VerifyClass()
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var item = (await response.Content.ReadFromJsonAsync<CharacterClass>())!;
+        Assert.Equal(id, item.Id);
+        Assert.Equal(name, item.Name);
+        Assert.Equal("Original", item.Description);
+    }
+
+    [When("consulto una clase inexistente")]
+    public async Task GetMissing() =>
+        response = await client.GetAsync($"/api/v1/classes/{int.MaxValue}");
+
+    [Then("recibo status 404 para la clase")]
+    public void NotFound() => Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+    [When("creo una clase sin enviar el nombre")]
+    public async Task MissingName() =>
+        response = await client.PostAsJsonAsync("/api/v1/classes", new { description = "Original" });
+
+    [When("edito la clase con nombre vacío")]
+    public async Task EmptyName() =>
+        response = await client.PutAsJsonAsync($"/api/v1/classes/{id}", new { name = "" });
+
+    [Then("recibo status 422 por nombre de clase duplicado")]
+    public async Task DuplicateName() =>
+        await AssertValidationError(response, "name", "El nombre ya está en uso");
+
+    [Then("recibo status 422 en el nombre de clase")]
+    public async Task InvalidName() => await AssertValidationError(response, "name");
+
+    private string EditedName => name.Replace("Chaman", "Chamán");
+
+    [When("cambio el nombre y la descripción de la clase")]
     public async Task Update() =>
-        response = await client.PutAsJsonAsync($"/api/v1/classes/{id}", new { name, description = "Editada" });
+        response = await client.PutAsJsonAsync($"/api/v1/classes/{id}", new { name = EditedName, description = "Editada" });
 
     [Then("la respuesta es 200 y los cambios están guardados")]
     public async Task Updated()
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Editada", (await Find())!.Description);
+        var item = (await Find())!;
+        Assert.Equal(EditedName, item.Name);
+        Assert.Equal("Editada", item.Description);
     }
 
     [When("elimino la clase")]
@@ -142,17 +182,17 @@ public sealed class ClassSteps
 
     private async Task CheckErrors(string field, string? message)
     {
-        foreach (var result in new[] { response, second })
-        {
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, result.StatusCode);
-            using var json = JsonDocument.Parse(await result.Content.ReadAsStringAsync());
-            var error = json.RootElement.GetProperty("errors")
-                .EnumerateArray()
-                .First(e => e.GetProperty("field").GetString() == field);
-            if (message is not null)
-                Assert.Equal(message, error.GetProperty("message").GetString());
-        }
-        Assert.Equal("Original", (await Find())!.Description);
+        await AssertValidationError(response, field, message);
+        await AssertValidationError(second, field, message);
+        await Unchanged();
+    }
+
+    [Then("la clase conserva su nombre y descripción originales")]
+    public async Task Unchanged()
+    {
+        var item = (await Find())!;
+        Assert.Equal(originalName, item.Name);
+        Assert.Equal("Original", item.Description);
     }
 
     [When("consulto, edito y elimino una clase inexistente")]
