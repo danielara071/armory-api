@@ -14,6 +14,7 @@ Ejecuta los comandos desde la raíz del repositorio.
 
 ```bash
 docker compose up -d --wait
+dotnet restore
 dotnet tool restore
 dotnet ef database update --project src/Armory.Infrastructure --startup-project src/Armory.Api
 ```
